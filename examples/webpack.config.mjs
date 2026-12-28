@@ -1,16 +1,17 @@
-import HtmlWebpackPlugin from "html-webpack-plugin";
-// import { createRequire } from "node:module";
+// SPDX-License-Identifier: Unlicense
+
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import HtmlWebpackPlugin from "html-webpack-plugin";
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
-// const require = createRequire(import.meta.url);
 
 export default {
     devtool: "source-map",
     entry: {
         "index": {
-            import: "./src/index.tsx",
+            import: "./src/index.ts",
         },
         "eventlet-pack-test": {
             filename: "eventlet-pack-test/[name].bundle.js",
@@ -42,7 +43,11 @@ export default {
                     {
                         loader: "ts-loader",
                         options: {
-                            projectReferences: true,
+                            // Declarations belong to the tsc build (built/), not the bundle (webpacked/)
+                            compilerOptions: {
+                                declaration: false,
+                                declarationMap: false,
+                            },
                         },
                     },
                 ],
@@ -59,30 +64,30 @@ export default {
     plugins: [
         new HtmlWebpackPlugin({
             chunks: ["index"],
-            template: "./src/index.html",
+            title: "Examples",
         }),
         new HtmlWebpackPlugin({
             chunks: ["fireworks-director"],
             filename: "fireworks-director/index.html",
-            template: "./src/fireworks-director/index.html",
+            title: "fireworks-director",
         }),
         new HtmlWebpackPlugin({
             chunks: ["hue-cycler"],
             filename: "hue-cycler/index.html",
-            template: "./src/hue-cycler/index.html",
+            title: "hue-cycler",
         }),
         new HtmlWebpackPlugin({
             chunks: ["perf-comparison"],
             filename: "perf-comparison/index.html",
-            template: "./src/perf-comparison/index.html",
+            title: "perf-comparison",
         }),
     ],
     resolve: {
         extensions: [".ts", ".tsx", ".js"],
         extensionAlias: {
             ".js": [".ts", ".tsx", ".js"],
-            ".mjs": [".mts", ".mtsx", ".mjs"],
+            ".mjs": [".mts", ".mjs"],
         },
-        // fallback: { "events": require.resolve("events/") }
+        // fallback: { "events": import.meta.resolve("events/") }
     },
 };

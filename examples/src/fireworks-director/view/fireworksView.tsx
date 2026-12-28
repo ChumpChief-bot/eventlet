@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import { type FC, useCallback, useEffect, useRef, useState } from "react";
 
 import { Firework, FireworksDirector } from "../model/index.js";
@@ -15,8 +17,8 @@ type Explosion = {
 };
 
 export const FireworksView: FC<FireworksViewProps> = ({ fireworksDirector }) => {
-    const launchedFireworks = useRef(new Set<Firework>());
-    const explosions = useRef(new Set<Explosion>());
+    const launchedFireworksRef = useRef(new Set<Firework>());
+    const explosionsRef = useRef(new Set<Explosion>());
 
     const [launchedFireworksDebug, setLaunchedFireworksDebug] = useState(0);
     const [explosionsDebug, setExplosionsDebug] = useState(0);
@@ -25,19 +27,19 @@ export const FireworksView: FC<FireworksViewProps> = ({ fireworksDirector }) => 
         const handleLaunched = (firework: Firework) => {
             const handleExploded = (radius: number, color: string) => {
                 firework.exploded.remove(handleExploded);
-                explosions.current.add({
+                explosionsRef.current.add({
                     x: firework.position.x,
                     y: firework.position.y,
                     radius,
                     color,
                     opacity: 1,
                 });
-                setExplosionsDebug(explosions.current.size);
-                launchedFireworks.current.delete(firework);
-                setLaunchedFireworksDebug(launchedFireworks.current.size);
+                setExplosionsDebug(explosionsRef.current.size);
+                launchedFireworksRef.current.delete(firework);
+                setLaunchedFireworksDebug(launchedFireworksRef.current.size);
             };
-            launchedFireworks.current.add(firework);
-            setLaunchedFireworksDebug(launchedFireworks.current.size);
+            launchedFireworksRef.current.add(firework);
+            setLaunchedFireworksDebug(launchedFireworksRef.current.size);
             firework.exploded.add(handleExploded);
         };
         fireworksDirector.launched.add(handleLaunched);
@@ -49,11 +51,11 @@ export const FireworksView: FC<FireworksViewProps> = ({ fireworksDirector }) => 
     useEffect(() => {
         let requestId: number;
         const fadeExplosions = () => {
-            for (const explosion of explosions.current) {
+            for (const explosion of explosionsRef.current) {
                 explosion.opacity -= 0.01;
                 if (explosion.opacity <= 0) {
-                    explosions.current.delete(explosion);
-                    setExplosionsDebug(explosions.current.size);
+                    explosionsRef.current.delete(explosion);
+                    setExplosionsDebug(explosionsRef.current.size);
                 }
             }
             requestId = requestAnimationFrame(fadeExplosions);
@@ -65,29 +67,24 @@ export const FireworksView: FC<FireworksViewProps> = ({ fireworksDirector }) => 
     });
 
     const renderScene = useCallback((canvasElem: HTMLCanvasElement | null) => {
-        let requestId: number | undefined;
-        // TODO: Whenver cleanup function reaches stable support, remove this and return the cleanup function
         if (canvasElem === null) {
-            if (requestId !== undefined) {
-                cancelAnimationFrame(requestId);
-            }
-            return;
+            return undefined;
         }
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const context = canvasElem.getContext("2d")!;
         // Make up positive
         context.translate(0, canvasElem.height);
         context.scale(1, -1);
+        let requestId: number;
         const doRender = () => {
             context.fillStyle = "black";
             context.fillRect(0, 0, canvasElem.width, canvasElem.height);
             context.fillStyle = "#888";
-            for (const firework of launchedFireworks.current) {
+            for (const firework of launchedFireworksRef.current) {
                 context.beginPath();
                 context.arc(firework.position.x, firework.position.y, 5, 0, 2 * Math.PI);
                 context.fill();
             }
-            for (const explosion of explosions.current) {
+            for (const explosion of explosionsRef.current) {
                 context.fillStyle = explosion.color;
                 context.globalAlpha = explosion.opacity;
                 context.beginPath();
@@ -98,9 +95,9 @@ export const FireworksView: FC<FireworksViewProps> = ({ fireworksDirector }) => 
             requestId = requestAnimationFrame(doRender);
         };
         requestId = requestAnimationFrame(doRender);
-        // return () => {
-        //     cancelAnimationFrame(requestId);
-        // };
+        return () => {
+            cancelAnimationFrame(requestId);
+        };
     }, []);
 
     return (

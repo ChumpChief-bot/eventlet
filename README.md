@@ -1,3 +1,5 @@
+![CI status badge](https://github.com/ChumpChief/eventlet/actions/workflows/ci.yml/badge.svg)
+
 # Eventlet
 
 The Eventlet project is organized as a monorepo.  For information on the Eventlet library, check out its [README](./packages/eventlet/README.md).
@@ -6,10 +8,9 @@ The Eventlet project is organized as a monorepo.  For information on the Eventle
 
 This repo has the following prerequisites:
 
-* The latest LTS version of Node (currently 22) is installed.
+* The latest LTS version of Node (currently 26) is installed.
     * If you are using nvm, you can run `nvm install` or `nvm use` to install or use the correct version, respectively.
-* The latest version of `pnpm` (currently 10) is globally installed.
-    * Corepack is also currently an option, but note it is [planned to be removed from the default Node installation](https://github.com/nodejs/TSC/pull/1697#issuecomment-2737093616).
+* The latest version of `pnpm` (currently 12) is globally installed.
 
 Run `pnpm i` from the project root to install dependencies.
 
@@ -111,11 +112,9 @@ This repo is opinionated about its technology choices.  Specifically:
 * `changesets` for change tracking
 * `react` for DOM rendering
 * ESM modules
-* Node16 module resolution
+* NodeNext module resolution
 * Strict configurations for typescript, linting, and formatting
 * Recent major version requirements for dependencies
 * Trunk-based development (optionally with release branches)
 * Synchronized version numbers across packages
 * MacOS/Linux development environment
-
-![CI status badge](https://github.com/ChumpChief/ProjectTemplate/actions/workflows/ci.yml/badge.svg)
